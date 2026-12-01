@@ -1,0 +1,10 @@
+// Configuração da Cloudflare (Workers com arquivos estáticos).
+// Publica só a pasta site/. O nome precisa ser igual ao do projeto na Cloudflare.
+{
+  "name": "itapoa-org",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site",
+    "not_found_handling": "404-page"
+  }
+}
