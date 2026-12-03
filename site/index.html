@@ -461,8 +461,7 @@ function cartaoVer(v, i) {
       <span class="t">presente em ${fmt(v.P)} de ${plural(v.S, 'sessão', 'sessões')}
         <small>${plural(v.A, 'ausência', 'ausências')}${v.L ? ` · afastado em ${plural(v.L, 'sessão', 'sessões')}, com suplente no lugar` : ''}</small></span>
     </div>
-    <div class="bloco duas">
-      <div class="mini"><b class="num">${brl(vAtual.v)}</b><span>subsídio por mês</span></div>
+    <div class="bloco">
       <div class="mini"><b class="num">${v.votos ? fmt(v.votos) : '—'}</b><span>votos na eleição de 2024</span></div>
     </div>
     <div class="bloco"><p class="h4" style="margin:0">O que propôs até agora</p><div class="linhas">${linhas}</div></div>
