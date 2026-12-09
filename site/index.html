@@ -448,7 +448,7 @@ function cartaoVer(v, i) {
   const pres = pct(v.P, v.S);
   const ini = v.ap.split(' ').map(p => p[0]).slice(0, 2).join('');
   const linhas = ordemCat.map(c => `<button data-v="${i}" data-c="${c}" ${v.cat[c] ? '' : 'disabled'}><span>${CAT[c].nome}</span><b>${fmt(v.cat[c])}</b></button>`).join('');
-  const naoTot = v.vn + v.va;
+  const naoTot = v.vn;
   return `<article class="ver">
     <div class="cab">
       ${v.foto ? `<img src="${esc(v.foto)}" alt="" loading="lazy">` : `<div class="semfoto" aria-hidden="true">${esc(ini)}</div>`}
@@ -490,9 +490,9 @@ $('vers').addEventListener('click', e => {
   if (b.dataset.c) abrirCat(b.dataset.c, +b.dataset.v);
   if (b.dataset.naos) {
     const v = V[+b.dataset.naos];
-    const lista = v.naos.map(n => ({ id: n.id, rot: n.t, e: n.e || n.t, d: n.d, cat: 'o', th: '', au: [+b.dataset.naos], b: '', votou: n.x }));
-    $('dl-tit').textContent = `${v.ap}: quando não votou “sim”`;
-    $('dl-sub').textContent = `${plural(v.vn, 'voto “não”', 'votos “não”')}${v.va ? ` e ${plural(v.va, 'abstenção', 'abstenções')}` : ''} no plenário`;
+    const lista = v.naos.filter(n => n.x === 'não').map(n => ({ id: n.id, rot: n.t, e: n.e || n.t, d: n.d, cat: 'o', th: '', au: [+b.dataset.naos], b: '', votou: n.x }));
+    $('dl-tit').textContent = `${v.ap}: quando votou “NÃO”`;
+    $('dl-sub').textContent = `${plural(lista.length, 'voto “não”', 'votos “não”')} no plenário`;
     const ul = $('dl-lista');
     ul.innerHTML = lista.map(it => `<li class="prop"><p>${esc(it.e)}</p><div class="meta"><span class="tag ${it.votou === 'não' ? 'c-h' : 'c-o'}">Votou ${esc(it.votou)}</span><span class="num">${dataCurta(it.d)} · ${esc(it.rot)}</span><a href="${linkMat(it.id)}" target="_blank" rel="noopener">Abrir na Câmara ↗</a></div></li>`).join('');
     $('dl-mais').hidden = true; gav.showModal();
