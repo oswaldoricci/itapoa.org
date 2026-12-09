@@ -85,7 +85,7 @@ for (const m of mandatos.sort((a, b) => a.parlamentar - b.parlamentar)) {
     mesa: cargoDe[p.id] || '', ini: m.data_inicio_mandato, fim: m.data_fim_mandato, votos: m.votos_recebidos || 0,
     email: p.email || '', tel: p.telefone || p.telefone_celular || '', foto,
     supl: m.data_inicio_mandato > POSSE, // assumiu depois da posse = suplente
-    P: 0, A: 0, L: 0, S: 0, cat: { b: 0, c: 0, h: 0, l: 0, e: 0, o: 0 }, vs: 0, vn: 0, va: 0, nv: 0, naos: [],
+    P: 0, A: 0, L: 0, S: 0, cat: { b: 0, c: 0, h: 0, l: 0, e: 0, o: 0 }, vs: 0, vn: 0, va: 0, nv: 0,
   });
 }
 log(V.length, 'vereadores:', V.map(v => v.ap).join(', '));
@@ -96,6 +96,7 @@ const tipos = Object.fromEntries((await todos('materia/tipomaterialegislativa/')
 const anoIni = +POSSE.slice(0, 4), anoFim = +hoje.slice(0, 4);
 let materias = [];
 for (let ano = anoIni; ano <= anoFim; ano++) materias.push(...await todos('materia/materialegislativa/', { ano }));
+const todasMaterias = materias; // usadas também para descrever as matérias votadas
 materias = materias.filter(m => m.data_apresentacao >= POSSE && m.data_apresentacao <= hoje);
 
 const items = []; // [id, rotulo, ementa, yyyymmdd, cat, tema, [idx vereadores], bairro, rua]
@@ -187,31 +188,34 @@ await emLotes(V, async v => {
   }
 }, 3);
 const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+// Cada votação vira [matéria, data, códigos], com um caractere por vereador (mesma ordem de V):
+// S = sim, N = não, A = abstenção, X = não votou (ex.: presidente), - = sem registro.
+const codigo = n => n === 'sim' ? 'S' : n === 'nao' ? 'N' : n.startsWith('absten') ? 'A' : n === 'nao votou' ? 'X' : '-';
+// Dados das matérias votadas: aproveita as já baixadas e busca só as que faltam (ex.: projetos de 2024 votados em 2025)
+const porId = new Map(todasMaterias.map(m => [m.id, m]));
+const faltam = [...new Set(Object.values(votacoes).map(vt => vt.m))].filter(id => id && !porId.has(id));
+await emLotes(faltam, async id => { try { porId.set(id, await get(`materia/materialegislativa/${id}/`)); } catch { /* fica sem ementa */ } });
 let unan = 0;
-const naoPend = [];
-for (const [vid, vt] of Object.entries(votacoes)) {
+const mats = {}; // id da matéria -> [rótulo, ementa]
+const vot = [];
+for (const vt of Object.values(votacoes).sort((a, b) => b.d.localeCompare(a.d))) {
   // "Não votou" (ex.: quem preside a sessão só vota em desempate) não conta para a unanimidade
   const vals = Object.values(vt.votos).map(norm).filter(n => n === 'sim' || n === 'nao' || n.startsWith('absten'));
   if (vals.length && new Set(vals).size === 1) unan++;
-  for (const [pid, voto] of Object.entries(vt.votos)) {
-    const v = V[idxParl[pid]]; const n = norm(voto);
-    if (n === 'nao votou') v.nv++;
-    else if (n === 'sim') v.vs++;
-    else if (n === 'nao') { v.vn++; naoPend.push([v, vt, 'não']); }
-    else if (n.startsWith('absten')) { v.va++; naoPend.push([v, vt, 'abstenção']); }
+  let cod = '';
+  for (const v of V) {
+    const voto = vt.votos[v.id];
+    const c = voto === undefined ? '-' : codigo(norm(voto));
+    cod += c;
+    if (c === 'S') v.vs++; else if (c === 'N') v.vn++; else if (c === 'A') v.va++; else if (c === 'X') v.nv++;
   }
+  if (!mats[vt.m]) {
+    const m = porId.get(vt.m);
+    mats[vt.m] = m ? [`${tipos[m.tipo]} ${m.numero}/${m.ano}`, m.ementa.replace(/\s+/g, ' ').trim()] : [`Matéria ${vt.m}`, ''];
+  }
+  vot.push([vt.m, vt.d, cod]);
 }
-const cacheMat = {};
-await emLotes([...new Set(naoPend.map(x => x[1].m))], async id => {
-  try { const m = await get(`materia/materialegislativa/${id}/`); cacheMat[id] = { t: `${tipos[m.tipo]} ${m.numero}/${m.ano}`, e: m.ementa.replace(/\s+/g, ' ').trim() }; }
-  catch { cacheMat[id] = { t: `Matéria ${id}`, e: '' }; }
-});
-for (const [v, vt, tipoVoto] of naoPend) {
-  const m = cacheMat[vt.m] || { t: '', e: '' };
-  v.naos.push({ t: m.t, d: vt.d, e: m.e, id: vt.m, x: tipoVoto });
-}
-for (const v of V) v.naos.sort((a, b) => b.d.localeCompare(a.d));
-const nvot = Object.keys(votacoes).length;
+const nvot = vot.length;
 log(nvot, 'votações nominais;', unan, 'unânimes');
 
 // ---------- 5. Saída ----------
@@ -227,6 +231,7 @@ const RX = {
   bairros: bairrosOrd.map(x => x[0]), bairrosn: bairrosOrd.map(x => x[1]),
   temas: Object.fromEntries(temasOrd),
   nsess: sessOk.length, semreg, nvot, unan,
+  vot, mats,
 };
 fs.writeFileSync(path.join(SITE, 'dados.js'), 'window.RX=' + JSON.stringify(RX) + ';\n');
 log('gravado site/dados.js', (fs.statSync(path.join(SITE, 'dados.js')).size / 1024).toFixed(0), 'KB');

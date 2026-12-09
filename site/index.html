@@ -138,6 +138,10 @@ button.kpi:hover{border-color:var(--agua)}
 .linhas button[disabled] b::after{content:""}
 .votos{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
 .votos b{font:700 22px var(--serif)}
+.votos .vt{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:6px}
+.votos .vt:hover b,.votos .vt:focus-visible b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.votos .vt[disabled]{cursor:default}
+.tag.c-n{background:#fde4da;color:#9a3412}
 .votos .s{color:var(--agua)}.votos .n{color:var(--coral)}
 .lk{background:none;border:0;padding:0;color:var(--agua);font-weight:600;font-size:14px;text-align:left}
 .ver .pe{margin-top:auto;padding:12px 18px;background:var(--areia);font-size:14px}
@@ -316,10 +320,10 @@ function cartaoProp(it) {
     <span>${esc(nomesAutores(it.au))}</span>
     <a href="${linkMat(it.id)}" target="_blank" rel="noopener">Abrir na Câmara ↗</a></div></li>`;
 }
-function paginar(lista, ul, btn, passo = 8) {
+function paginar(lista, ul, btn, passo = 8, cartao = cartaoProp) {
   let n = 0;
   const mais = () => {
-    ul.insertAdjacentHTML('beforeend', lista.slice(n, n + passo).map(cartaoProp).join(''));
+    ul.insertAdjacentHTML('beforeend', lista.slice(n, n + passo).map(cartao).join(''));
     n += passo;
     btn.hidden = n >= lista.length;
     btn.textContent = `Mostrar mais ${Math.min(passo, lista.length - n)} de ${fmt(lista.length - n)}`;
@@ -331,9 +335,9 @@ function paginar(lista, ul, btn, passo = 8) {
 
 // ---------- gaveta (lista em janela) ----------
 const gav = $('gaveta');
-function abrir(titulo, sub, lista) {
+function abrir(titulo, sub, lista, cartao = cartaoProp) {
   $('dl-tit').textContent = titulo; $('dl-sub').textContent = sub;
-  paginar(lista, $('dl-lista'), $('dl-mais'), 15);
+  paginar(lista, $('dl-lista'), $('dl-mais'), 15, cartao);
   gav.showModal(); gav.scrollTop = 0;
 }
 $('dl-fechar').onclick = () => gav.close();
@@ -448,7 +452,6 @@ function cartaoVer(v, i) {
   const pres = pct(v.P, v.S);
   const ini = v.ap.split(' ').map(p => p[0]).slice(0, 2).join('');
   const linhas = ordemCat.map(c => `<button data-v="${i}" data-c="${c}" ${v.cat[c] ? '' : 'disabled'}><span>${CAT[c].nome}</span><b>${fmt(v.cat[c])}</b></button>`).join('');
-  const naoTot = v.vn;
   return `<article class="ver">
     <div class="cab">
       ${v.foto ? `<img src="${esc(v.foto)}" alt="" loading="lazy">` : `<div class="semfoto" aria-hidden="true">${esc(ini)}</div>`}
@@ -466,9 +469,12 @@ function cartaoVer(v, i) {
     </div>
     <div class="bloco"><p class="h4" style="margin:0">O que propôs até agora</p><div class="linhas">${linhas}</div></div>
     <div class="bloco"><p class="h4" style="margin:0 0 8px">Como votou no plenário</p>
-      <div class="votos"><span><b class="s num">${fmt(v.vs)}</b> sim</span><span><b class="n num">${fmt(v.vn)}</b> não</span>${v.va ? `<span><b class="num">${fmt(v.va)}</b> ${v.va === 1 ? 'abstenção' : 'abstenções'}</span>` : ''}</div>
+      <div class="votos">
+        <button class="vt" data-vv="${i}" data-x="S" ${v.vs ? '' : 'disabled'} title="${v.vs ? `Ver quando ${esc(v.ap)} votou sim` : ''}"><b class="s num">${fmt(v.vs)}</b> sim</button>
+        <button class="vt" data-vv="${i}" data-x="N" ${v.vn ? '' : 'disabled'} title="${v.vn ? `Ver quando ${esc(v.ap)} votou não` : ''}"><b class="n num">${fmt(v.vn)}</b> não</button>
+        ${v.va ? `<button class="vt" data-vv="${i}" data-x="A" title="Ver quando ${esc(v.ap)} se absteve"><b class="num">${fmt(v.va)}</b> ${v.va === 1 ? 'abstenção' : 'abstenções'}</button>` : ''}
+      </div>
       ${v.nv ? `<div class="nc" style="margin-top:4px">Não votou em ${fmt(v.nv)} (quem preside a sessão só vota para desempatar)</div>` : ''}
-      ${naoTot ? `<button class="lk" data-naos="${i}" style="margin-top:8px">Ver quando votou “NÃO” →</button>` : ''}
     </div>
     <div class="pe"><a href="${R.sapl}/parlamentar/${v.id}" target="_blank" rel="noopener">Ficha oficial na Câmara, com contato ↗</a></div>
   </article>`;
@@ -488,16 +494,26 @@ renderVers();
 $('vers').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.c) abrirCat(b.dataset.c, +b.dataset.v);
-  if (b.dataset.naos) {
-    const v = V[+b.dataset.naos];
-    const lista = v.naos.filter(n => n.x === 'não').map(n => ({ id: n.id, rot: n.t, e: n.e || n.t, d: n.d, cat: 'o', th: '', au: [+b.dataset.naos], b: '', votou: n.x }));
-    $('dl-tit').textContent = `${v.ap}: quando votou “NÃO”`;
-    $('dl-sub').textContent = `${plural(lista.length, 'voto “não”', 'votos “não”')} no plenário`;
-    const ul = $('dl-lista');
-    ul.innerHTML = lista.map(it => `<li class="prop"><p>${esc(it.e)}</p><div class="meta"><span class="tag ${it.votou === 'não' ? 'c-h' : 'c-o'}">Votou ${esc(it.votou)}</span><span class="num">${dataCurta(it.d)} · ${esc(it.rot)}</span><a href="${linkMat(it.id)}" target="_blank" rel="noopener">Abrir na Câmara ↗</a></div></li>`).join('');
-    $('dl-mais').hidden = true; gav.showModal();
-  }
+  if (b.dataset.vv) abrirVotos(+b.dataset.vv, b.dataset.x);
 });
+// Lista das votações em que o vereador i votou x (S = sim, N = não, A = abstenção)
+const VOTO = {
+  S: { tit: 'quando votou “SIM”', um: 'voto “sim”', varios: 'votos “sim”', tag: 'Votou sim', cls: '' },
+  N: { tit: 'quando votou “NÃO”', um: 'voto “não”', varios: 'votos “não”', tag: 'Votou não', cls: 'c-n' },
+  A: { tit: 'quando se absteve', um: 'abstenção', varios: 'abstenções', tag: 'Absteve-se', cls: 'c-o' },
+};
+function cartaoVoto(it) {
+  const t = VOTO[it.x];
+  return `<li class="prop"><p>${esc(it.e)}</p><div class="meta"><span class="tag ${t.cls}">${t.tag}</span><span class="num">${dataCurta(it.d)} · ${esc(it.rot)}</span><a href="${linkMat(it.id)}" target="_blank" rel="noopener">Abrir na Câmara ↗</a></div></li>`;
+}
+function abrirVotos(i, x) {
+  const lista = R.vot.filter(vt => vt[2][i] === x).map(([id, d]) => {
+    const [rot, e] = R.mats[id] || [`Matéria ${id}`, ''];
+    return { id, d, rot, e: e || rot, x };
+  });
+  const t = VOTO[x];
+  abrir(`${V[i].ap}: ${t.tit}`, `${plural(lista.length, t.um, t.varios)} no plenário`, lista, cartaoVoto);
+}
 
 // ---------- método ----------
 const salHist = R.sal.hist.map(h => `${brl(h.v)} a partir de ${mesAno(h.de)} (<a href="${h.u}" target="_blank" rel="noopener">${esc(h.fonte)}</a>)`).join('; ');
