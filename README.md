@@ -16,7 +16,8 @@ site/
   index.html    a página (HTML + CSS + JS, sem dependências)
   dados.js      gerado pelo coletor
   fotos/        fotos oficiais dos vereadores, baixadas do SAPL
-.github/workflows/atualizar.yml   roda o coletor 2× por dia e publica no GitHub Pages
+wrangler.jsonc  diz à Cloudflare para publicar só a pasta site/
+.github/workflows/atualizar.yml   roda o coletor 2× por dia e salva os dados no repositório
 ```
 
 ## Rodar no seu computador
@@ -29,13 +30,15 @@ node coletor/coletar.mjs
 
 Leva cerca de 3 minutos. Depois abra `site/index.html` no navegador.
 
-## Publicar de graça (GitHub Pages)
+## Como o site é publicado
 
-1. Crie um repositório no GitHub e envie esta pasta.
-2. Em **Settings → Pages**, escolha **Source: GitHub Actions**.
-3. Em **Actions**, rode o workflow **Atualizar dados** (ou espere o horário agendado).
+O site fica em **https://itapoa.org**, hospedado na Cloudflare (Worker `itapoa-org`, ligado a este repositório).
 
-O robô atualiza os dados às 05h e às 17h (horário de Brasília).
+1. O robô do GitHub (**Actions → Atualizar dados**) roda às 05h e às 17h (horário de Brasília), coleta os dados
+   e faz um commit com o `site/dados.js` novo. Para rodar na hora: **Actions → Atualizar dados → Run workflow**.
+2. A Cloudflare vê o commit e publica a pasta `site/` em cerca de 1 a 2 minutos.
+
+Qualquer mudança enviada para a branch `main` (por exemplo, na página) também é publicada sozinha.
 
 ## O que revisar de tempos em tempos (`coletor/regras.mjs`)
 
