@@ -466,7 +466,7 @@ function cartaoVer(v, i) {
     </div>
     <div class="bloco"><p class="h4" style="margin:0">O que propôs até agora</p><div class="linhas">${linhas}</div></div>
     <div class="bloco"><p class="h4" style="margin:0 0 8px">Como votou no plenário</p>
-      <div class="votos"><span><b class="s num">${fmt(v.vs)}</b> sim</span><span><b class="n num">${fmt(v.vn)}</b> não</span>${v.va ? `<span><b class="num">${fmt(v.va)}</b> abstenções</span>` : ''}</div>
+      <div class="votos"><span><b class="s num">${fmt(v.vs)}</b> sim</span><span><b class="n num">${fmt(v.vn)}</b> não</span>${v.va ? `<span><b class="num">${fmt(v.va)}</b> ${v.va === 1 ? 'abstenção' : 'abstenções'}</span>` : ''}</div>
       ${v.nv ? `<div class="nc" style="margin-top:4px">Não votou em ${fmt(v.nv)} (quem preside a sessão só vota para desempatar)</div>` : ''}
       ${naoTot ? `<button class="lk" data-naos="${i}" style="margin-top:8px">Ver quando votou “NÃO” →</button>` : ''}
     </div>
