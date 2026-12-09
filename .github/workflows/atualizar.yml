@@ -1,17 +1,14 @@
 name: Atualizar dados
 
-# Roda o coletor duas vezes por dia e publica o site no GitHub Pages.
+# Roda o coletor duas vezes por dia e salva os dados no repositório.
+# A Cloudflare (Worker itapoa-org) vê o commit novo e publica o site em itapoa.org sozinha.
 on:
   schedule:
-    - cron: '0 8,20 * * *'   # 05h e 17h no horário de Brasília
+    - cron: '0 8,20 * * *'   # 05h e 17h no horário de Brasília (o GitHub pode atrasar)
   workflow_dispatch:          # botão "Run workflow" para rodar na hora
-  push:
-    branches: [main]
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: atualizar
@@ -22,8 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Coletar dados da Câmara
@@ -35,9 +32,3 @@ jobs:
           git add site/dados.js site/fotos
           git diff --cached --quiet || git commit -m "Atualiza dados da Câmara ($(date -u +%F))"
           git push
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-      - id: deploy
-        uses: actions/deploy-pages@v4
