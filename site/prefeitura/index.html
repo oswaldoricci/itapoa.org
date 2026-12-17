@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olho na Prefeitura · Itapoá-SC</title>
+<meta name="description" content="De onde vem e para onde vai o dinheiro da Prefeitura de Itapoá-SC: impostômetro, receitas, despesas, maiores custos, fornecedores, obras e salários por cargo. Dados públicos oficiais.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%230b2540'/><circle cx='16' cy='16' r='6' fill='%23f2b134'/></svg>">
+<link rel="stylesheet" href="../base.css">
+<style>
+.contador{background:var(--branco);border-radius:var(--r);box-shadow:var(--sombra);padding:22px 24px;margin-top:-28px;position:relative;display:grid;gap:4px}
+.rot{font:600 12px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--cinza);margin:0}
+.contador .valor{font:700 clamp(30px,7vw,64px)/1.05 var(--serif);color:var(--mar)}
+.contador .nota,.fonte{font-size:14px;color:var(--cinza)}
+.fonte{margin:14px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+.kpi{background:var(--branco);border:1px solid var(--linha);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font:700 26px/1.15 var(--serif);color:var(--mar)}
+.kpi span{font-size:13px;color:var(--cinza);display:block}
+.caixa{background:var(--branco);border:1px solid var(--linha);border-radius:var(--r);padding:20px;min-width:0}
+.caixa h3{font:700 17px/1.3 var(--sans);color:var(--mar)}
+.caixa .dica{font-size:14px;color:var(--cinza);margin:2px 0 0}
+.dupla{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}
+.topo{margin-top:24px}
+
+/* gráfico de meses */
+.gcab{display:flex;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;align-items:center}
+.leg{display:flex;gap:16px;font-size:14px;margin-top:8px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.graf{position:relative;display:grid;grid-template-columns:auto 1fr;gap:0 8px;margin-top:16px}
+.eixo{position:relative;width:34px;height:220px;font-size:12px;color:var(--cinza)}
+.eixo span{position:absolute;right:0;transform:translateY(50%)}
+.area{position:relative;height:220px;display:grid;grid-template-columns:repeat(12,1fr);border-bottom:1px solid var(--cinza)}
+.area hr{position:absolute;left:0;right:0;margin:0;border:0;border-top:1px solid var(--areia2)}
+.mes{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:2px;background:none;border:0;padding:0;height:100%}
+.mes i{width:min(24px,38%);border-radius:4px 4px 0 0}
+.mes:hover,.mes:focus-visible,.mes.on{background:rgba(11,37,64,.06)}
+.rotmes{grid-column:2;display:grid;grid-template-columns:repeat(12,1fr);font-size:12px;color:var(--cinza);text-align:center;padding-top:6px}
+.balao{position:absolute;z-index:2;top:0;background:var(--mar);color:#fff;border-radius:10px;padding:10px 12px;font-size:13px;pointer-events:none;width:206px;box-shadow:var(--sombra)}
+.balao b{font-size:15px;color:#fff}
+.balao p{margin:4px 0 0;color:#cfe0ee;white-space:nowrap}
+.balao span{display:block;color:#cfe0ee}
+.balao u{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+details.tab{margin-top:14px;font-size:14px}
+details.tab summary{color:var(--agua);font-weight:600;cursor:pointer}
+.rola{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--areia2);vertical-align:top}
+th{color:var(--cinza);font-weight:600}
+td.d,th.d{text-align:right;white-space:nowrap}
+
+/* barras horizontais */
+.barras{display:grid;gap:12px;margin:16px 0 0;padding:0;list-style:none}
+.barras li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px}
+.barras .v{font-weight:600}
+.barras small{display:block;color:var(--cinza);font-size:13px}
+.trilho{grid-column:1/-1;height:10px;background:var(--areia2);border-radius:0 4px 4px 0}
+.trilho i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--entra)}
+.sai .trilho i{background:var(--sai)}
+.frase{font-size:17px;margin:16px 0 0;max-width:65ch}
+.frase b{color:var(--mar)}
+
+/* limite de pessoal */
+.medidor{position:relative;height:14px;background:var(--agua-cl);border-radius:7px;margin:34px 0 8px}
+.medidor i{display:block;height:100%;background:var(--entra);border-radius:7px}
+.medidor s{position:absolute;top:-6px;bottom:-6px;border-left:2px dashed var(--cinza);text-decoration:none}
+.medidor s span{position:absolute;bottom:100%;right:0;transform:translateX(50%);font-size:12px;color:var(--cinza);white-space:nowrap}
+
+/* controles e listas */
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:end}
+.ctrl label{display:grid;gap:4px;font-size:13px;color:var(--cinza);flex:1 1 220px;max-width:380px}
+.ctrl input,.ctrl select{font:inherit;padding:10px 12px;border:1px solid var(--linha);border-radius:10px;background:var(--branco);color:var(--tinta);width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--linha);background:var(--branco);border-radius:999px;padding:7px 14px;font-size:14px;color:var(--tinta)}
+.chip[aria-pressed=true]{background:var(--mar);border-color:var(--mar);color:#fff}
+.mais{margin-top:14px;width:100%;padding:12px;border-radius:10px;border:1px dashed var(--agua);background:transparent;color:var(--agua);font-weight:600}
+.vazio{color:var(--cinza);padding:20px;text-align:center}
+.aviso{font-size:14px;color:#4a5460;background:var(--areia2);border-radius:10px;padding:10px 14px;margin-top:16px}
+.forn{background:var(--branco);border:1px solid var(--linha);border-radius:var(--r);margin-top:20px;padding:4px 20px}
+.forn details{border-bottom:1px solid var(--areia2)}
+.forn details:last-child{border:0}
+.forn summary{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;padding:12px 0;cursor:pointer;list-style:none;align-items:baseline}
+.forn summary::-webkit-details-marker{display:none}
+.forn summary:hover .nf{text-decoration:underline}
+.forn .pos{color:var(--cinza);font-size:14px}
+.forn .nf{overflow-wrap:anywhere}
+.forn ul{margin:0 0 14px 38px;padding:0;list-style:none;font-size:14px;color:var(--cinza)}
+
+/* obras */
+.obras{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:20px}
+.obra{background:var(--branco);border:1px solid var(--linha);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:8px}
+.obra h3{font-size:20px;color:var(--mar)}
+.obra .vl{font-weight:700}
+.obra .pc{display:flex;justify-content:space-between;font-size:14px}
+.obra .trilho{border-radius:0 4px 4px 0}
+.obra dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:14px}
+.obra dt{color:var(--cinza)}.obra dd{margin:0;overflow-wrap:anywhere}
+.tag{display:inline-block;align-self:start;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600;background:var(--agua-cl);color:#075a61}
+.tag.prazo{background:#fde9c8;color:#7a4b00}
+.tag.cinz{background:#e8eef3;color:#334a5e}
+.obra details{font-size:13px;color:var(--cinza)}
+.obra summary{color:var(--agua);font-weight:600;cursor:pointer}
+
+/* salários */
+.cargos li{grid-template-columns:minmax(0,1fr) auto}
+.metodo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:22px}
+.metodo div{background:var(--branco);border:1px solid var(--linha);border-radius:12px;padding:16px}
+.metodo h3{font:700 16px var(--sans);color:var(--mar);margin-bottom:6px}
+.metodo p{margin:0;font-size:15px;color:#33404d}
+@media (max-width:520px){.caixa{padding:16px}.mes i{width:38%}.rotmes{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="faixa"><div class="wrap">
+  <span id="atualizado">Carregando dados…</span>
+  <nav aria-label="Páginas do site"><a href="../">Início</a><a href="../camara/">Olho na Câmara</a><a href="./" aria-current="page">Olho na Prefeitura</a></nav>
+</div></div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="marca">
+      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="none" stroke="#f2b134" stroke-width="2"/><circle cx="16" cy="16" r="6" fill="#f2b134"/><path d="M1 22c4-3 8-3 12 0s9 3 13 0 4-2 5-2" stroke="#7fd3da" stroke-width="2" fill="none"/></svg>
+      OLHO NA PREFEITURA · ITAPOÁ-SC
+    </div>
+    <h1>Para onde vai o <em>dinheiro de Itapoá</em>.</h1>
+    <p class="lead">Impostos, gastos, obras e salários por cargo, a partir dos dados oficiais do Portal da Transparência.</p>
+  </div>
+  <svg class="onda" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 28c120-20 240-20 360 0s240 20 360 0 240-20 360 0 240 20 360 0v28H0z" fill="#f6f1e7"/></svg>
+</header>
+
+<main class="wrap">
+  <div class="contador" role="group" aria-labelledby="imp-rot">
+    <p class="rot" id="imp-rot">Impostômetro de Itapoá</p>
+    <span class="valor num" id="imp-valor">R$ 0</span>
+    <span class="nota" id="imp-nota"></span>
+  </div>
+  <div class="kpis" id="kpis"></div>
+
+  <section aria-labelledby="t-contas">
+    <p class="olho">Receitas e despesas</p>
+    <h2 id="t-contas">Quanto entrou e quanto saiu</h2>
+    <p class="sub" id="contas-sub"></p>
+    <div class="caixa topo">
+      <div class="gcab"><h3>Mês a mês, em milhões de reais</h3><div class="chips" id="g-anos" role="group" aria-label="Ano do gráfico"></div></div>
+      <div class="leg"><span><i style="background:var(--entra)"></i>Receita arrecadada</span><span><i style="background:var(--sai)"></i>Despesa paga</span></div>
+      <div class="graf" id="graf"></div>
+      <details class="tab"><summary>Ver em tabela</summary><div class="rola" id="g-tab"></div></details>
+    </div>
+    <div class="dupla">
+      <div class="caixa"><h3>De onde vem o dinheiro</h3><p class="dica" id="orig-dica"></p><ul class="barras" id="origens"></ul></div>
+      <div class="caixa"><h3>Quais impostos e taxas pesam mais</h3><p class="dica" id="trib-dica"></p><ul class="barras" id="tribs"></ul></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-custos">
+    <p class="olho">Maiores custos</p>
+    <h2 id="t-custos">Onde o dinheiro é gasto</h2>
+    <p class="sub" id="custos-sub"></p>
+    <div class="dupla topo">
+      <div class="caixa sai"><h3>Por secretaria ou órgão</h3><p class="dica">Valor pago no ano e variação sobre o mesmo período do ano anterior.</p><ul class="barras" id="orgaos"></ul><button class="mais" id="org-mais">Mostrar todos</button></div>
+      <div>
+        <div class="caixa sai"><h3>Por tipo de pagamento</h3><p class="dica">Quem recebe o dinheiro que sai do caixa.</p><ul class="barras" id="tipos"></ul></div>
+        <div class="caixa topo" id="cx-limite"><h3>Gasto com pessoal e o limite da lei</h3><p class="dica" id="lim-dica"></p><div class="medidor" id="medidor" role="img"></div><p class="dica" id="lim-nota"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-forn">
+    <p class="olho">Fornecedores</p>
+    <h2 id="t-forn">Quem mais recebe da Prefeitura</h2>
+    <p class="sub" id="forn-sub"></p>
+    <div class="ctrl"><label>Buscar fornecedor ou secretaria<input id="f-forn" type="search" placeholder="Ex.: construtora, saúde…" autocomplete="off"></label></div>
+    <div class="forn" id="forn"></div>
+    <button class="mais" id="forn-mais">Mostrar mais</button>
+  </section>
+
+  <section aria-labelledby="t-obras" id="s-obras">
+    <p class="olho">Obras</p>
+    <h2 id="t-obras">O que está sendo construído</h2>
+    <p class="sub" id="obras-sub"></p>
+    <div class="ctrl"><div class="chips" id="o-filtro" role="group" aria-label="Filtrar obras"></div></div>
+    <div class="obras" id="obras" aria-live="polite"></div>
+    <p class="aviso">“Prazo previsto encerrado” não prova atraso: pode haver prorrogação ainda não lançada no sistema. O percentual é o informado pela Prefeitura.</p>
+  </section>
+
+  <section aria-labelledby="t-sal" id="s-sal">
+    <p class="olho">Salários por cargo</p>
+    <h2 id="t-sal">Quais cargos recebem mais</h2>
+    <p class="sub" id="sal-sub"></p>
+    <div class="kpis" id="sal-kpis"></div>
+    <div class="dupla">
+      <div class="caixa"><h3>Cargos</h3><p class="dica">A barra mostra o salário bruto do meio: metade do cargo recebe mais, metade recebe menos.</p>
+        <div class="ctrl"><label>Buscar cargo<input id="f-cargo" type="search" placeholder="Ex.: professor, médico…" autocomplete="off"></label>
+          <label>Ordenar por<select id="o-cargo"><option value="med">Maior salário</option><option value="tot">Maior custo na folha</option><option value="n">Mais pessoas</option></select></label></div>
+        <ul class="barras cargos" id="cargos" aria-live="polite"></ul><button class="mais" id="cargos-mais">Mostrar mais</button></div>
+      <div class="caixa" style="align-self:start"><h3>Quantas pessoas ganham em cada faixa</h3><p class="dica" id="faixa-dica"></p><ul class="barras" id="faixas"></ul></div>
+    </div>
+    <p class="aviso" id="sal-aviso"></p>
+  </section>
+
+  <section aria-labelledby="t-met">
+    <p class="olho">Transparência</p>
+    <h2 id="t-met">De onde vêm os números</h2>
+    <div class="metodo" id="metodo"></div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p><strong>Olho na Prefeitura · Itapoá</strong> é um projeto independente, feito por morador, sem vínculo com a Prefeitura, a Câmara Municipal ou partidos.</p>
+  <p>Fontes: <a href="https://itapoa.atende.net/transparencia/" target="_blank" rel="noopener">Portal da Transparência de Itapoá</a> e <a href="https://siconfi.tesouro.gov.br/" target="_blank" rel="noopener">Tesouro Nacional (Siconfi)</a>. Achou um erro? Compare com a fonte oficial.</p>
+</div></footer>
+
+<script src="dados.js"></script>
+<script>
+(() => {
+const P = window.PX;
+const $ = id => document.getElementById(id);
+if (!P) { $('atualizado').textContent = 'Não foi possível carregar os dados.'; return; }
+
+// ---------- utilidades ----------
+const fmt = n => n.toLocaleString('pt-BR');
+const brl = (n, c = 2) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: c, maximumFractionDigits: c });
+const mi = n => Math.abs(n) >= 1e6 ? `R$ ${(n / 1e6).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mi` : Math.abs(n) >= 1000 ? `R$ ${fmt(Math.round(n / 1000))} mil` : brl(n, 0);
+const milhoes = n => (n / 1e6).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const semAc = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const nomeMes = ym => `${MES[+ym.slice(5, 7) - 1]} de ${ym.slice(0, 4)}`;
+const data = ymd => ymd.split('-').reverse().join('/');
+const plural = (n, um, varios) => `${fmt(n)} ${n === 1 ? um : varios}`;
+const pct = (a, b, c = 0) => (100 * a / b).toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c }) + '%';
+const varia = (a, b) => { if (!b) return ''; const d = 100 * (a / b - 1); return `${d >= 0 ? '+' : '−'}${Math.abs(d).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}%`; };
+const mRef = +P.ref.slice(5, 7);
+const periodo = mRef === 1 ? `janeiro de ${P.ano}` : `janeiro a ${nomeMes(P.ref)}`;
+const barras = (ul, itens, max) => { // item: {n, v, rot, sub}
+  const m = max || Math.max(...itens.map(i => i.v), 1);
+  ul.innerHTML = itens.map(i => `<li><span>${esc(i.n)}${i.sub ? `<small>${esc(i.sub)}</small>` : ''}</span><span class="v num">${esc(i.rot)}</span><span class="trilho"><i style="width:${Math.max(0, 100 * i.v / m)}%"></i></span></li>`).join('');
+};
+
+// ---------- topo e impostômetro ----------
+const ger = new Date(P.gerh);
+$('atualizado').textContent = `Receitas e despesas conferidas em ${ger.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}`;
+const anoAtual = +new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }).slice(0, 4);
+const viradaMes = new Date(Date.UTC(P.ano, mRef, 1, 3)).getTime(); // 1º instante depois do mês de referência (horário de Brasília)
+const viradaAno = new Date(Date.UTC(anoAtual, 0, 1, 3)).getTime();
+const mesmoAno = anoAtual === P.ano;
+const imposto = t => (mesmoAno ? P.trib : 0) + P.dia * Math.max(0, t - (mesmoAno ? viradaMes : viradaAno)) / 864e5;
+$('imp-rot').textContent = `Impostômetro de Itapoá · pago em impostos e taxas municipais em ${anoAtual}`;
+$('imp-nota').textContent = mesmoAno
+  ? `${brl(P.trib)} já registrados de ${periodo}. O restante é estimado pela média dos últimos 12 meses: ${brl(P.dia, 0)} por dia.`
+  : `Estimativa pela média dos últimos 12 meses (${brl(P.dia, 0)} por dia), até a Prefeitura fechar o primeiro mês do ano.`;
+const tick = () => { $('imp-valor').textContent = brl(imposto(Date.now())); };
+tick(); setInterval(tick, matchMedia('(prefers-reduced-motion: reduce)').matches ? 10000 : 200);
+
+$('kpis').innerHTML = [
+  [mi(P.rec), 'Receita arrecadada', `${varia(P.rec, P.recA)} sobre o mesmo período de ${P.ano - 1}`],
+  [mi(P.pago), 'Despesa paga', `${varia(P.pago, P.pagoA)} sobre o mesmo período de ${P.ano - 1}`],
+  [mi(P.trib), 'Impostos e taxas municipais', `${varia(P.trib, P.tribA)} sobre o mesmo período de ${P.ano - 1}`],
+  ...(P.tn ? [[brl(P.trib / P.tn.pop, 0), 'Impostos e taxas por habitante', `${fmt(P.tn.pop)} moradores, segundo o Tesouro Nacional`]] : []),
+].map(([v, t, s]) => `<div class="kpi"><b class="num">${v}</b>${t}<span>${s}</span></div>`).join('');
+
+// ---------- receitas e despesas ----------
+$('contas-sub').textContent = `De ${periodo}, entraram ${mi(P.rec)} e foram pagos ${mi(P.pago)}. A diferença não é sobra: há ${mi(P.emp - P.pago)} já comprometidos (empenhados) e ainda não pagos.`;
+const anos = [...new Set(P.meses.map(m => m[0].slice(0, 4)))].slice(-3);
+let anoG = anos.at(-1);
+$('g-anos').innerHTML = anos.map(a => `<button class="chip" data-a="${a}">${a}</button>`).join('');
+$('g-anos').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { anoG = b.dataset.a; grafico(); } });
+const topoG = Math.ceil(Math.max(...P.meses.flatMap(m => [m[1], m[2]])) / 1e7) * 1e7;
+function grafico() {
+  for (const c of $('g-anos').children) c.setAttribute('aria-pressed', c.dataset.a === anoG);
+  const ms = P.meses.filter(m => m[0].startsWith(anoG));
+  const marcas = Array.from({ length: 5 }, (_, i) => topoG * i / 4);
+  $('graf').innerHTML = `<div class="eixo" aria-hidden="true">${marcas.map(v => `<span style="bottom:${100 * v / topoG}%">${(v / 1e6).toLocaleString('pt-BR')}</span>`).join('')}</div>
+    <div class="area">${marcas.slice(1).map(v => `<hr style="bottom:${100 * v / topoG}%">`).join('')}${ms.map(m => `<button class="mes" data-m="${m[0]}" aria-label="${nomeMes(m[0])}: receita ${mi(m[1])}, despesa paga ${mi(m[2])}"><i style="height:${100 * m[1] / topoG}%;background:var(--entra)"></i><i style="height:${100 * m[2] / topoG}%;background:var(--sai)"></i></button>`).join('')}</div>
+    <div class="rotmes" aria-hidden="true">${MES.map(m => `<span>${m.slice(0, 3)}</span>`).join('')}</div><div class="balao" id="balao" hidden></div>`;
+  $('g-tab').innerHTML = `<table><thead><tr><th>Mês</th><th class="d">Receita</th><th class="d">Despesa paga</th><th class="d">Impostos e taxas</th></tr></thead><tbody>${ms.map(m => `<tr><td>${nomeMes(m[0])}</td><td class="d num">${brl(m[1])}</td><td class="d num">${brl(m[2])}</td><td class="d num">${brl(m[3])}</td></tr>`).join('')}</tbody></table>`;
+}
+function balao(b) {
+  const x = $('balao'); if (!x) return; if (!b) { x.hidden = true; return; }
+  const m = P.meses.find(i => i[0] === b.dataset.m);
+  x.innerHTML = `<span>${nomeMes(m[0])}</span><p><u style="background:#3fc1cc"></u><b class="num">${mi(m[1])}</b> receita</p><p><u style="background:#ff8a5c"></u><b class="num">${mi(m[2])}</b> despesa paga</p>`;
+  x.hidden = false;
+  const g = $('graf').getBoundingClientRect(), r = b.getBoundingClientRect(), dir = r.right - g.left + 8;
+  x.style.left = (dir + x.offsetWidth <= g.width ? dir : Math.max(0, r.left - g.left - x.offsetWidth - 8)) + 'px';
+}
+grafico();
+for (const ev of ['pointerover', 'focusin']) $('graf').addEventListener(ev, e => balao(e.target.closest('.mes')));
+$('graf').addEventListener('pointerleave', () => balao(null)); $('graf').addEventListener('focusout', () => balao(null));
+
+$('orig-dica').textContent = `${mi(P.rec)} de ${periodo}`;
+barras($('origens'), P.origens.filter(o => o[1] > 0).sort((a, b) => (a[0] === 'Outras receitas') - (b[0] === 'Outras receitas') || b[1] - a[1]).map(([n, v]) => ({ n, v, rot: mi(v), sub: pct(v, P.rec) + ' do total' })));
+$('trib-dica').textContent = `${mi(P.trib)} pagos à Prefeitura de ${periodo}`;
+barras($('tribs'), P.tribs.filter(o => o[1] > 0).sort((a, b) => b[1] - a[1]).map(([n, v]) => ({ n, v, rot: mi(v), sub: pct(v, P.trib) + ' dos impostos e taxas' })));
+
+// ---------- custos ----------
+$('custos-sub').textContent = `${P.orgaos[0][0]} e ${P.orgaos[1][0]} somam ${pct(P.orgaos[0][1] + P.orgaos[1][1], P.pago)} de tudo o que foi pago de ${periodo}.`;
+let todosOrg = false;
+const pintaOrg = () => {
+  barras($('orgaos'), P.orgaos.slice(0, todosOrg ? undefined : 8).map(([n, v, a]) => ({ n, v, rot: mi(v), sub: `${pct(v, P.pago)} do total${a ? ` · ${varia(v, a)} sobre ${P.ano - 1}` : ''}` })), P.orgaos[0][1]);
+  $('org-mais').textContent = todosOrg ? 'Mostrar menos' : `Mostrar os ${P.orgaos.length} órgãos`;
+};
+$('org-mais').onclick = () => { todosOrg = !todosOrg; pintaOrg(); }; pintaOrg();
+const TIPO = { folha: ['Folha de pagamento', 'salários e encargos lançados como folha'], prev: ['Previdência', 'Ipesi e INSS'], forn: ['Empresas e entidades', 'compras, serviços, obras e convênios'], orgao: ['Bancos, tribunais e órgãos públicos', 'inclui dívidas e decisões judiciais'], pf: ['Pessoas físicas', 'somadas, sem divulgar nomes'] };
+barras($('tipos'), Object.entries(P.tipos).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ n: TIPO[k][0], v, rot: mi(v), sub: `${pct(v, P.pago)} · ${TIPO[k][1]}` })));
+if (P.tn) {
+  const t = P.tn, p1 = n => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%', esc60 = 60;
+  $('lim-dica').textContent = `${t.pp}º quadrimestre de ${t.pa}, em relação à receita corrente líquida`;
+  $('medidor').innerHTML = `<i style="width:${100 * t.pessoal / esc60}%"></i><s style="left:${100 * t.limite / esc60}%"><span>limite ${p1(t.limite)}</span></s>`;
+  $('medidor').setAttribute('aria-label', `Gasto com pessoal em ${p1(t.pessoal)}; limite de ${p1(t.limite)}`);
+  $('lim-nota').textContent = `O Poder Executivo está em ${p1(t.pessoal)}${t.pessoal < t.alerta ? `, abaixo do nível de alerta (${p1(t.alerta)})` : t.pessoal < t.limite ? `, acima do nível de alerta (${p1(t.alerta)})` : ', acima do limite máximo'}. Os últimos 12 meses entram na conta.`;
+} else $('cx-limite').hidden = true;
+
+// ---------- fornecedores ----------
+$('forn-sub').textContent = `Os ${P.fornecedores.length} maiores entre ${fmt(P.nforn)} empresas e entidades com pagamento ou empenho de ${periodo}. Toque em um nome para ver quais secretarias pagaram.`;
+let nF = 10;
+function pintaForn() {
+  const t = semAc($('f-forn').value.trim()).split(/\s+/).filter(Boolean);
+  const l = P.fornecedores.map((f, i) => ({ ...f, i })).filter(f => t.every(p => semAc(f.n + ' ' + f.o.map(o => o[0]).join(' ')).includes(p)));
+  $('forn').innerHTML = l.slice(0, nF).map(f => `<details><summary><span class="pos num">${f.i + 1}</span><span class="nf">${esc(f.n)}</span><b class="num">${mi(f.v)}</b></summary><ul>${f.o.map(([n, v]) => `<li>${esc(n)}: <span class="num">${brl(v)}</span></li>`).join('')}</ul></details>`).join('') || '<p class="vazio">Nenhum dos maiores fornecedores combina com essa busca.</p>';
+  $('forn-mais').hidden = l.length <= nF; $('forn-mais').textContent = `Mostrar mais (${l.length - nF})`;
+}
+$('f-forn').addEventListener('input', () => { nF = 10; pintaForn(); }); $('forn-mais').onclick = () => { nF += 15; pintaForn(); }; pintaForn();
+
+// ---------- obras ----------
+if (P.obras) {
+  const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+  const O = P.obras.lista, and = o => /andamento|aguardando/i.test(o.sit);
+  const F = [['Em andamento', o => !o.serv && and(o)], ['Concluídas', o => !o.serv && /conclu/i.test(o.sit)], ['Canceladas ou paralisadas', o => !o.serv && !and(o) && !/conclu/i.test(o.sit)], ['Serviços contratados', o => o.serv]].filter(([, f]) => O.some(f));
+  const emA = O.filter(F[0][1]);
+  $('obras-sub').textContent = `${plural(emA.length, 'obra em andamento soma', 'obras em andamento somam')} ${mi(emA.reduce((s, o) => s + o.v, 0))}. Situação no portal em ${data(P.obras.baixado)}, para contratos cadastrados desde 2025.`;
+  let f = 0;
+  const pinta = () => {
+    $('o-filtro').innerHTML = F.map(([n, fn], i) => `<button class="chip" data-i="${i}" aria-pressed="${i === f}">${n} (${O.filter(fn).length})</button>`).join('');
+    $('obras').innerHTML = O.filter(F[f][1]).map(o => {
+      const venc = and(o) && o.fim < hoje;
+      const tag = venc ? `<span class="tag prazo">⏱ Prazo previsto encerrado</span>` : `<span class="tag ${/conclu/i.test(o.sit) ? '' : 'cinz'}">${esc(o.sit.charAt(0) + o.sit.slice(1).toLowerCase())}</span>`;
+      return `<article class="obra">${tag}<h3>${esc(o.tit)}</h3><span class="vl num">${brl(o.v)}</span>
+        <div><div class="pc"><span>Execução informada</span><b class="num">${o.pct.toLocaleString('pt-BR')}%</b></div><div class="trilho"><i style="width:${Math.min(100, o.pct)}%"></i></div></div>
+        <dl><dt>Empresa</dt><dd>${esc(o.emp)}</dd><dt>Início</dt><dd class="num">${data(o.ini)}</dd><dt>Previsão</dt><dd class="num">${data(o.fim)}</dd>${o.saude ? '<dt>Verba</dt><dd>Fundo Municipal de Saúde</dd>' : ''}</dl>
+        <details><summary>Descrição oficial</summary>${esc(o.desc)}</details></article>`;
+    }).join('');
+  };
+  $('o-filtro').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { f = +b.dataset.i; pinta(); $('o-filtro').children[f].focus(); } });
+  pinta();
+} else $('s-obras').hidden = true;
+
+// ---------- salários ----------
+if (P.sal) {
+  const S = P.sal;
+  $('sal-sub').textContent = `Folha de ${nomeMes(S.mes)}, só por cargo: nenhum nome, CPF ou matrícula é publicado.`;
+  $('sal-kpis').innerHTML = [[mi(S.folha), 'Folha bruta do mês', `${fmt(S.registros)} registros, incluindo ${fmt(S.estagiarios)} estagiários`], [brl(S.med, 0), 'Salário bruto do meio', 'metade recebe mais, metade menos (sem estagiários)'], [fmt(S.ncargos), 'Cargos diferentes', `os que têm menos de ${S.min} pessoas aparecem agrupados`]].map(([v, t, s]) => `<div class="kpi"><b class="num">${v}</b>${t}<span>${s}</span></div>`).join('');
+  let nC = 12;
+  const pinta = () => {
+    const t = semAc($('f-cargo').value.trim()).split(/\s+/).filter(Boolean), k = $('o-cargo').value;
+    const l = S.cargos.filter(c => t.every(p => semAc(c.nome).includes(p))).sort((a, b) => b[k] - a[k]);
+    const rot = { med: c => brl(c.med, 0), tot: c => mi(c.tot), n: c => plural(c.n, 'pessoa', 'pessoas') }[k];
+    barras($('cargos'), l.slice(0, nC).map(c => ({ n: c.nome, v: c[k], rot: rot(c), sub: `${k === 'n' ? '' : plural(c.n, 'pessoa', 'pessoas') + (c.grupo > 1 ? ` em ${c.grupo} cargos` : '') + ' · '}${k === 'med' ? '' : `meio ${brl(c.med, 0)} · `}${c.n > 1 ? `maior ${brl(c.max, 0)}` : 'cargo eletivo'}` })), Math.max(...S.cargos.map(c => c[k])));
+    if (!l.length) $('cargos').innerHTML = '<li class="vazio">Nenhum cargo com esse nome. Cargos com poucas pessoas estão nos grupos “Outros”.</li>';
+    $('cargos-mais').hidden = l.length <= nC; $('cargos-mais').textContent = `Mostrar mais (${l.length - nC})`;
+  };
+  $('f-cargo').addEventListener('input', () => { nC = 12; pinta(); }); $('o-cargo').addEventListener('input', () => { nC = 12; pinta(); });
+  $('cargos-mais').onclick = () => { nC += 20; pinta(); }; pinta();
+  $('faixa-dica').textContent = `${fmt(S.comparados)} pessoas, sem estagiários e sem quem recebeu férias ou rescisão no mês`;
+  const mil = n => `R$ ${fmt(n)}`;
+  barras($('faixas'), S.faixas.map(x => ({ n: x.ate === null ? `${mil(x.de)} ou mais` : x.de === 0 ? `Até ${mil(x.ate)}` : `De ${mil(x.de)} a ${mil(x.ate)}`, v: x.n, rot: fmt(x.n), sub: x.n && x.n / S.comparados < .005 ? 'menos de 1%' : pct(x.n, S.comparados) })));
+  $('sal-aviso').textContent = `O valor bruto já inclui gratificações e adicionais, que o arquivo oficial não separa; não é o salário-base. ${fmt(S.foraComp)} registros com férias, rescisão ou 13º ficaram fora da comparação entre cargos, mas contam no total da folha.`;
+} else $('s-sal').hidden = true;
+
+// ---------- método ----------
+$('metodo').innerHTML = [
+  ['Receitas e despesas', `Vêm da API de Dados Abertos da Prefeitura e incluem os fundos municipais, o Ipesi e a Câmara. Usamos só meses fechados (até ${nomeMes(P.ref)}), porque os lançamentos recentes ainda mudam.`],
+  ['Dinheiro contado duas vezes', `${mi(P.interno)} são contribuições que a própria Prefeitura paga à previdência dos servidores. Elas aparecem como despesa e como receita, e por isso estão separadas em “Repasses internos”.`],
+  ['Pago não é empenhado', 'Empenhar é reservar o dinheiro; pagar é a saída do caixa. Aqui valem os pagamentos do orçamento do ano. Contas de anos anteriores pagas agora (restos a pagar) não entram.'],
+  ['Impostômetro', 'Soma impostos, taxas e contribuições de melhoria municipais, já sem os descontos e devoluções. Inclui o Imposto de Renda retido pela Prefeitura, que fica com o município. Impostos estaduais e federais não entram.'],
+  ['Fornecedores', 'Pagamentos somados por CNPJ, juntando matriz e filiais. Bancos, tribunais, previdência e folha ficam fora da lista. Nomes e CPFs de pessoas físicas não são publicados.'],
+  ...(P.obras ? [['Obras', `Arquivo baixado do portal em ${data(P.obras.baixado)} e atualizado à mão. O cadastro oficial mistura serviços, como coleta de lixo e decoração de Natal; eles foram separados. Em algumas obras, o percentual difere do valor já executado.`]] : []),
+  ...(P.sal ? [['Salários', `Arquivo baixado do portal, mês a mês. Cargos com menos de ${P.sal.min} pessoas são agrupados para não identificar ninguém; prefeito e vice, por serem eleitos, aparecem separados.`]] : []),
+].map(([t, p]) => `<div><h3>${esc(t)}</h3><p>${esc(p)}</p></div>`).join('');
+})();
+</script>
+</body>
+</html>

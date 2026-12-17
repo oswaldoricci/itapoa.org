@@ -2,3 +2,8 @@ coletor/ultima-execucao.log
 bsod-analise.txt
 .claude/settings.local.json
 *.pdf
+# Arquivos baixados do portal (têm matrícula de servidores): nunca publicar
+*.csv
+*.CSV
+*.xls
+*.xlsx

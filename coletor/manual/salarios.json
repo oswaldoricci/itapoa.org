@@ -1,0 +1,670 @@
+{
+ "mes": "2026-11",
+ "registros": 1419,
+ "estagiarios": 158,
+ "ncargos": 271,
+ "folha": 13119263.74,
+ "med": 7722.01,
+ "comparados": 1210,
+ "foraComp": 45,
+ "semPagto": 14,
+ "min": 3,
+ "faixas": [
+  {
+   "de": 0,
+   "ate": 2500,
+   "n": 5
+  },
+  {
+   "de": 2500,
+   "ate": 5000,
+   "n": 162
+  },
+  {
+   "de": 5000,
+   "ate": 7500,
+   "n": 410
+  },
+  {
+   "de": 7500,
+   "ate": 10000,
+   "n": 244
+  },
+  {
+   "de": 10000,
+   "ate": 15000,
+   "n": 204
+  },
+  {
+   "de": 15000,
+   "ate": 20000,
+   "n": 95
+  },
+  {
+   "de": 20000,
+   "ate": 30000,
+   "n": 77
+  },
+  {
+   "de": 30000,
+   "ate": null,
+   "n": 13
+  }
+ ],
+ "cargos": [
+  {
+   "nome": "Prefeito",
+   "n": 1,
+   "med": 33000,
+   "max": 33000,
+   "tot": 33000
+  },
+  {
+   "nome": "Médico PSF",
+   "n": 5,
+   "med": 30872.53,
+   "max": 34682.12,
+   "tot": 149871.79
+  },
+  {
+   "nome": "Médico PSF 40h (temporário)",
+   "n": 9,
+   "med": 28075.14,
+   "max": 28075.14,
+   "tot": 318161.43
+  },
+  {
+   "nome": "Fiscal de tributos",
+   "n": 4,
+   "med": 24373.96,
+   "max": 29357.07,
+   "tot": 94218.48
+  },
+  {
+   "nome": "Orientador educacional",
+   "n": 11,
+   "med": 20088.83,
+   "max": 25201.14,
+   "tot": 211081.66
+  },
+  {
+   "nome": "Supervisor escolar",
+   "n": 8,
+   "med": 19963.75,
+   "max": 26568.89,
+   "tot": 157595.5
+  },
+  {
+   "nome": "Médico 20h",
+   "n": 4,
+   "med": 19817.42,
+   "max": 25941.83,
+   "tot": 81245.49
+  },
+  {
+   "nome": "Assistente social",
+   "n": 5,
+   "med": 19044.82,
+   "max": 19766.59,
+   "tot": 101158.48
+  },
+  {
+   "nome": "Vice-Prefeito",
+   "n": 1,
+   "med": 18150,
+   "max": 18150,
+   "tot": 18150
+  },
+  {
+   "nome": "Fisioterapeuta",
+   "n": 5,
+   "med": 17332.7,
+   "max": 32703.61,
+   "tot": 98739.14
+  },
+  {
+   "nome": "Fiscal sanitário",
+   "n": 3,
+   "med": 16557.75,
+   "max": 20640.57,
+   "tot": 45499.65
+  },
+  {
+   "nome": "Administrador escolar",
+   "n": 8,
+   "med": 16367.49,
+   "max": 22550.95,
+   "tot": 137305.26
+  },
+  {
+   "nome": "Enfermeiro",
+   "n": 16,
+   "med": 15552.4,
+   "max": 33199.81,
+   "tot": 292382.47
+  },
+  {
+   "nome": "Técnico de contabilidade",
+   "n": 6,
+   "med": 14359.74,
+   "max": 36773.92,
+   "tot": 105763.78
+  },
+  {
+   "nome": "Psicólogo",
+   "n": 5,
+   "med": 13725.09,
+   "max": 16794.89,
+   "tot": 77731.56
+  },
+  {
+   "nome": "Técnico de informática",
+   "n": 4,
+   "med": 13021.28,
+   "max": 19454.86,
+   "tot": 56976.24
+  },
+  {
+   "nome": "Secretários municipais",
+   "n": 14,
+   "med": 12867.68,
+   "max": 12867.68,
+   "tot": 191299.73,
+   "grupo": 14
+  },
+  {
+   "nome": "Outros cargos (menos de 3 pessoas em cada)",
+   "n": 38,
+   "med": 12799.7,
+   "max": 31082.83,
+   "tot": 522041.65,
+   "grupo": 28
+  },
+  {
+   "nome": "Professor disciplina artes 40h",
+   "n": 20,
+   "med": 12292.39,
+   "max": 25310.87,
+   "tot": 261157.17
+  },
+  {
+   "nome": "Professor disciplina matemática anos finais 40h",
+   "n": 11,
+   "med": 11890.84,
+   "max": 23342.57,
+   "tot": 174409.82
+  },
+  {
+   "nome": "Professor disciplina língua inglesa 40h",
+   "n": 14,
+   "med": 11869.49,
+   "max": 24845.29,
+   "tot": 171743.81
+  },
+  {
+   "nome": "Auxiliar de enfermagem",
+   "n": 13,
+   "med": 11690.45,
+   "max": 15238.96,
+   "tot": 143030.12
+  },
+  {
+   "nome": "Professor disciplina geografia anos finais 40h",
+   "n": 8,
+   "med": 11558.33,
+   "max": 25793.27,
+   "tot": 110553.02
+  },
+  {
+   "nome": "Auxiliar de serviços gerais",
+   "n": 22,
+   "med": 11493.37,
+   "max": 14308.47,
+   "tot": 246686.29
+  },
+  {
+   "nome": "Nutricionista",
+   "n": 4,
+   "med": 11389.24,
+   "max": 18942.98,
+   "tot": 51226.02
+  },
+  {
+   "nome": "Recepcionista",
+   "n": 4,
+   "med": 11210.46,
+   "max": 12070.26,
+   "tot": 49777.27
+  },
+  {
+   "nome": "Médico 20h (temporário)",
+   "n": 3,
+   "med": 10918.38,
+   "max": 11698.66,
+   "tot": 33052.99
+  },
+  {
+   "nome": "Professor disciplina educação física 40h",
+   "n": 28,
+   "med": 10711.39,
+   "max": 27291.55,
+   "tot": 368017.59
+  },
+  {
+   "nome": "Professor disciplina história anos finais 40h",
+   "n": 8,
+   "med": 10653.33,
+   "max": 14708.77,
+   "tot": 84754.46
+  },
+  {
+   "nome": "Técnico de enfermagem",
+   "n": 34,
+   "med": 10324.58,
+   "max": 27062.43,
+   "tot": 439493.7
+  },
+  {
+   "nome": "Facilitador de oficina",
+   "n": 4,
+   "med": 9842.94,
+   "max": 13808.71,
+   "tot": 41054
+  },
+  {
+   "nome": "Odontólogo 20h",
+   "n": 7,
+   "med": 9809.38,
+   "max": 29844.7,
+   "tot": 89278.4
+  },
+  {
+   "nome": "Professor educação infantil 40h",
+   "n": 108,
+   "med": 9794.38,
+   "max": 29741.14,
+   "tot": 1254071.5
+  },
+  {
+   "nome": "Analista jurídico",
+   "n": 8,
+   "med": 9460.17,
+   "max": 13417.86,
+   "tot": 79991.71
+  },
+  {
+   "nome": "Professor anos iniciais 40h",
+   "n": 79,
+   "med": 9459.04,
+   "max": 42847.09,
+   "tot": 957970.31
+  },
+  {
+   "nome": "Professor atendimento educacional especializado AEE 40h",
+   "n": 16,
+   "med": 9428.56,
+   "max": 15888.25,
+   "tot": 162463.74
+  },
+  {
+   "nome": "Outros cargos da saúde",
+   "n": 15,
+   "med": 9415.08,
+   "max": 41359.86,
+   "tot": 229632.98,
+   "grupo": 9
+  },
+  {
+   "nome": "Enfermeiro 40h (temporário)",
+   "n": 5,
+   "med": 9414.56,
+   "max": 9415.08,
+   "tot": 51392.4
+  },
+  {
+   "nome": "Auditor fiscal",
+   "n": 4,
+   "med": 9390.75,
+   "max": 11360.66,
+   "tot": 38823.69
+  },
+  {
+   "nome": "Engenheiro civil",
+   "n": 8,
+   "med": 9300.36,
+   "max": 12050.48,
+   "tot": 84999.25
+  },
+  {
+   "nome": "Profissional de educação física",
+   "n": 6,
+   "med": 9016.17,
+   "max": 16946.59,
+   "tot": 61961.07
+  },
+  {
+   "nome": "Aj. de serviços públicos",
+   "n": 3,
+   "med": 8921.96,
+   "max": 9610.84,
+   "tot": 25719.56
+  },
+  {
+   "nome": "Motorista",
+   "n": 16,
+   "med": 8918.42,
+   "max": 20555.18,
+   "tot": 154278.1
+  },
+  {
+   "nome": "Psicólogo 40h (temporário)",
+   "n": 4,
+   "med": 8728.7,
+   "max": 9291.41,
+   "tot": 35287.63
+  },
+  {
+   "nome": "Monitor de laboratório informática",
+   "n": 5,
+   "med": 8559.41,
+   "max": 9777.46,
+   "tot": 42781.45
+  },
+  {
+   "nome": "Assistente social 30h (temporário)",
+   "n": 5,
+   "med": 8538.82,
+   "max": 9322.7,
+   "tot": 41580.72
+  },
+  {
+   "nome": "Agente administrativo",
+   "n": 112,
+   "med": 8128.46,
+   "max": 28003.03,
+   "tot": 1189570.08
+  },
+  {
+   "nome": "Agente operacional",
+   "n": 4,
+   "med": 7888.62,
+   "max": 11090.22,
+   "tot": 33922.74
+  },
+  {
+   "nome": "Operador de máquinas",
+   "n": 11,
+   "med": 7843.62,
+   "max": 18848.96,
+   "tot": 112792.21
+  },
+  {
+   "nome": "Professor disciplina de música 40h",
+   "n": 3,
+   "med": 7839.28,
+   "max": 12742.01,
+   "tot": 27761.29
+  },
+  {
+   "nome": "Professor disciplina matemática anos finais 40h (temporário)",
+   "n": 3,
+   "med": 7529.76,
+   "max": 8054.4,
+   "tot": 22895.32
+  },
+  {
+   "nome": "Professor disciplina ciências anos finais 40h",
+   "n": 6,
+   "med": 7442.32,
+   "max": 22437.91,
+   "tot": 69869.08
+  },
+  {
+   "nome": "Professor disciplina língua portuguesa anos finais 40h",
+   "n": 12,
+   "med": 7354.88,
+   "max": 15967.02,
+   "tot": 103766.43
+  },
+  {
+   "nome": "Coordenador pedagógico 40h",
+   "n": 38,
+   "med": 7254.58,
+   "max": 9873.57,
+   "tot": 282898.91
+  },
+  {
+   "nome": "Professor atendimento educacional especializado AEE 40h (temporário)",
+   "n": 3,
+   "med": 7180,
+   "max": 7180,
+   "tot": 21540
+  },
+  {
+   "nome": "Professor educação infantil 40h (temporário)",
+   "n": 31,
+   "med": 7180,
+   "max": 8319.28,
+   "tot": 237709.83
+  },
+  {
+   "nome": "Professor disciplina educação física 40h (temporário)",
+   "n": 10,
+   "med": 7180,
+   "max": 9003.8,
+   "tot": 81338.45
+  },
+  {
+   "nome": "Professor disciplina língua inglesa 40h (temporário)",
+   "n": 6,
+   "med": 7180,
+   "max": 9993.57,
+   "tot": 45633.09
+  },
+  {
+   "nome": "Professor disciplina geografia anos finais 40h (temporário)",
+   "n": 3,
+   "med": 7180,
+   "max": 7180,
+   "tot": 21540
+  },
+  {
+   "nome": "Professor anos iniciais 40h (temporário)",
+   "n": 23,
+   "med": 7180,
+   "max": 8026.96,
+   "tot": 160033.32
+  },
+  {
+   "nome": "Professor disciplina ciências anos finais 40h (temporário)",
+   "n": 3,
+   "med": 7180,
+   "max": 7529.76,
+   "tot": 21889.76
+  },
+  {
+   "nome": "Professor disciplina artes 40h (temporário)",
+   "n": 7,
+   "med": 6940,
+   "max": 7879.52,
+   "tot": 42776.72
+  },
+  {
+   "nome": "Orientador educacional 40h (temporário)",
+   "n": 8,
+   "med": 6940,
+   "max": 6940,
+   "tot": 61230.12
+  },
+  {
+   "nome": "Supervisor escolar 40h (temporário)",
+   "n": 3,
+   "med": 6940,
+   "max": 6940,
+   "tot": 20820
+  },
+  {
+   "nome": "Diretores, coordenadores, gerentes e assessores",
+   "n": 97,
+   "med": 6779.99,
+   "max": 12867.68,
+   "tot": 693275.61,
+   "grupo": 95
+  },
+  {
+   "nome": "Conselheiro(a) tutelar",
+   "n": 5,
+   "med": 6683.35,
+   "max": 8026.79,
+   "tot": 33524.35
+  },
+  {
+   "nome": "Operador de máquinas pesadas e automatizadas",
+   "n": 5,
+   "med": 6145.22,
+   "max": 8771.52,
+   "tot": 35127.34
+  },
+  {
+   "nome": "Técnico de enfermagem 40h (temporário)",
+   "n": 21,
+   "med": 5949.05,
+   "max": 6105.26,
+   "tot": 131434.31
+  },
+  {
+   "nome": "Agente de trânsito",
+   "n": 3,
+   "med": 5945.12,
+   "max": 5945.12,
+   "tot": 17835.36
+  },
+  {
+   "nome": "Operador de máquinas pesadas e automatizadas 40h (temporário)",
+   "n": 10,
+   "med": 5799.01,
+   "max": 5799.01,
+   "tot": 57990.1
+  },
+  {
+   "nome": "Agente comunitário de saúde",
+   "n": 47,
+   "med": 5561.25,
+   "max": 8376.57,
+   "tot": 274279.42
+  },
+  {
+   "nome": "Outros cargos de professor",
+   "n": 52,
+   "med": 5560,
+   "max": 20304.89,
+   "tot": 345990.55,
+   "grupo": 43
+  },
+  {
+   "nome": "Professor anos iniciais 20h",
+   "n": 4,
+   "med": 5246.31,
+   "max": 6051.18,
+   "tot": 20614.95
+  },
+  {
+   "nome": "Agente de endemias",
+   "n": 10,
+   "med": 5044.28,
+   "max": 11856.18,
+   "tot": 63794.2
+  },
+  {
+   "nome": "Técnico de informática 40h (temporário)",
+   "n": 4,
+   "med": 4888.37,
+   "max": 4888.37,
+   "tot": 19553.48
+  },
+  {
+   "nome": "Educador social 40h (temporário)",
+   "n": 9,
+   "med": 4882.19,
+   "max": 5081.47,
+   "tot": 43799.22
+  },
+  {
+   "nome": "Assessor(a) de secretaria",
+   "n": 5,
+   "med": 4753.31,
+   "max": 4753.31,
+   "tot": 23766.55
+  },
+  {
+   "nome": "Profissional de apoio escolar",
+   "n": 61,
+   "med": 4673.58,
+   "max": 7762.04,
+   "tot": 295548.05
+  },
+  {
+   "nome": "Profissional de apoio escolar 40h (temporário)",
+   "n": 8,
+   "med": 4673.58,
+   "max": 4673.58,
+   "tot": 34895.99
+  },
+  {
+   "nome": "Orientador social 40h (temporário)",
+   "n": 10,
+   "med": 4673.58,
+   "max": 5053.34,
+   "tot": 47685.2
+  },
+  {
+   "nome": "Professor anos iniciais 20h (temporário)",
+   "n": 4,
+   "med": 4005.58,
+   "max": 4202.32,
+   "tot": 15913.48
+  },
+  {
+   "nome": "Professor disciplina língua portuguesa anos finais 20h (temporário)",
+   "n": 3,
+   "med": 3940,
+   "max": 3940,
+   "tot": 11820
+  },
+  {
+   "nome": "Professor educação infantil 20h (temporário)",
+   "n": 5,
+   "med": 3940,
+   "max": 3940,
+   "tot": 18760
+  },
+  {
+   "nome": "Professor disciplina artes 20h (temporário)",
+   "n": 3,
+   "med": 3700,
+   "max": 3940,
+   "tot": 10640
+  },
+  {
+   "nome": "Estagiário ensino superior 30h",
+   "n": 90,
+   "med": 1513.07,
+   "max": 1563.51,
+   "tot": 125534.38
+  },
+  {
+   "nome": "Estagiário ensino superior 20h",
+   "n": 6,
+   "med": 1008.71,
+   "max": 1008.71,
+   "tot": 6052.26
+  },
+  {
+   "nome": "Estagiário ensino médio regular",
+   "n": 62,
+   "med": 917.03,
+   "max": 1008.71,
+   "tot": 56030.51
+  }
+ ]
+}

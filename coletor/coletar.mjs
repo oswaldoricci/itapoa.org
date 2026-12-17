@@ -1,5 +1,5 @@
 // Coletor de dados públicos da Câmara Municipal de Itapoá-SC.
-// Lê a API pública do SAPL (sapl.itapoa.sc.leg.br/api/) e gera site/dados.js.
+// Lê a API pública do SAPL (sapl.itapoa.sc.leg.br/api/) e gera site/camara/dados.js.
 // Uso: node coletor/coletar.mjs        (Node 18+; sem dependências)
 
 import fs from 'node:fs';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { CONFIG, classificar, tema, achaBairro, achaRua } from './regras.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SITE = path.join(RAIZ, 'site');
+const SITE = path.join(RAIZ, 'site', 'camara');
 const API = CONFIG.sapl + '/api/';
 
 // ---------- HTTP ----------
@@ -234,4 +234,4 @@ const RX = {
   vot, mats,
 };
 fs.writeFileSync(path.join(SITE, 'dados.js'), 'window.RX=' + JSON.stringify(RX) + ';\n');
-log('gravado site/dados.js', (fs.statSync(path.join(SITE, 'dados.js')).size / 1024).toFixed(0), 'KB');
+log('gravado site/camara/dados.js', (fs.statSync(path.join(SITE, 'dados.js')).size / 1024).toFixed(0), 'KB');
